@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797517677507,
+      "tag": "0000_frotacadastro_profiles_drivers_access",
+      "breakpoints": true
+    }
+  ]
+}
