@@ -8,6 +8,13 @@
       "when": 1797517677507,
       "tag": "0000_frotacadastro_profiles_drivers_access",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797764146330,
+      "tag": "0001_protect_driver_links_and_optimize_policies",
+      "breakpoints": true
     }
   ]
 }

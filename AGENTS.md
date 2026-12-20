@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Use TanStack Start with Lovable Cloud for persistent data and Cloud Auth accounts; preserve the target template's pinned framework versions for deployment compatibility.
+- Store roles in protected user_roles and link driver ownership independently of created_by; enforce admin and individual-driver permissions through database and storage policies, not client controls.

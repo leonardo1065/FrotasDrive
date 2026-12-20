@@ -1,0 +1,4 @@
+import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router';
+import { Button } from '@/components/ui/button';
+export function PageError({ reset }: ErrorComponentProps) { const router = useRouter(); return <div className="rounded-xl bg-card p-8 text-center space-y-4"><h1 className="text-xl font-bold">Não foi possível carregar esta página</h1><p className="text-muted-foreground">Confira sua conexão e tente novamente.</p><Button onClick={() => { router.invalidate(); reset(); }}>Tentar novamente</Button></div>; }
+export function MissingPage() { return <div className="rounded-xl bg-card p-8 text-center space-y-4"><h1 className="text-xl font-bold">Cadastro não encontrado</h1><p className="text-muted-foreground">Ele não existe ou você não tem autorização para acessá-lo.</p><Link to="/motoristas" className="underline">Voltar</Link></div>; }

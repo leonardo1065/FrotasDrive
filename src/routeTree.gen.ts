@@ -10,33 +10,146 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedEquipeRouteImport } from './routes/_authenticated/equipe'
+import { Route as AuthenticatedMinhaFichaRouteImport } from './routes/_authenticated/minha-ficha'
+import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedMotoristasIndexRouteImport } from './routes/_authenticated/motoristas.index'
+import { Route as AuthenticatedMotoristasIdRouteImport } from './routes/_authenticated/motoristas.$id'
+import { Route as AuthenticatedMotoristasNovoRouteImport } from './routes/_authenticated/motoristas.novo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedEquipeRoute = AuthenticatedEquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMinhaFichaRoute = AuthenticatedMinhaFichaRouteImport.update({
+  id: '/minha-ficha',
+  path: '/minha-ficha',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMotoristasIndexRoute =
+  AuthenticatedMotoristasIndexRouteImport.update({
+    id: '/motoristas/',
+    path: '/motoristas/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMotoristasIdRoute =
+  AuthenticatedMotoristasIdRouteImport.update({
+    id: '/motoristas/$id',
+    path: '/motoristas/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMotoristasNovoRoute =
+  AuthenticatedMotoristasNovoRouteImport.update({
+    id: '/motoristas/novo',
+    path: '/motoristas/novo',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/equipe': typeof AuthenticatedEquipeRoute
+  '/minha-ficha': typeof AuthenticatedMinhaFichaRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
+  '/motoristas/$id': typeof AuthenticatedMotoristasIdRoute
+  '/motoristas/novo': typeof AuthenticatedMotoristasNovoRoute
+  '/motoristas/': typeof AuthenticatedMotoristasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/equipe': typeof AuthenticatedEquipeRoute
+  '/minha-ficha': typeof AuthenticatedMinhaFichaRoute
+  '/perfil': typeof AuthenticatedPerfilRoute
+  '/motoristas/$id': typeof AuthenticatedMotoristasIdRoute
+  '/motoristas/novo': typeof AuthenticatedMotoristasNovoRoute
+  '/motoristas': typeof AuthenticatedMotoristasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/equipe': typeof AuthenticatedEquipeRoute
+  '/_authenticated/minha-ficha': typeof AuthenticatedMinhaFichaRoute
+  '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/_authenticated/motoristas/$id': typeof AuthenticatedMotoristasIdRoute
+  '/_authenticated/motoristas/novo': typeof AuthenticatedMotoristasNovoRoute
+  '/_authenticated/motoristas/': typeof AuthenticatedMotoristasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/equipe'
+    | '/minha-ficha'
+    | '/perfil'
+    | '/motoristas/$id'
+    | '/motoristas/novo'
+    | '/motoristas/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/equipe'
+    | '/minha-ficha'
+    | '/perfil'
+    | '/motoristas/$id'
+    | '/motoristas/novo'
+    | '/motoristas'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/equipe'
+    | '/_authenticated/minha-ficha'
+    | '/_authenticated/perfil'
+    | '/_authenticated/motoristas/$id'
+    | '/_authenticated/motoristas/novo'
+    | '/_authenticated/motoristas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +161,98 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/equipe': {
+      id: '/_authenticated/equipe'
+      path: '/equipe'
+      fullPath: '/equipe'
+      preLoaderRoute: typeof AuthenticatedEquipeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/minha-ficha': {
+      id: '/_authenticated/minha-ficha'
+      path: '/minha-ficha'
+      fullPath: '/minha-ficha'
+      preLoaderRoute: typeof AuthenticatedMinhaFichaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/perfil': {
+      id: '/_authenticated/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof AuthenticatedPerfilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/motoristas/': {
+      id: '/_authenticated/motoristas/'
+      path: '/motoristas'
+      fullPath: '/motoristas/'
+      preLoaderRoute: typeof AuthenticatedMotoristasIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/motoristas/$id': {
+      id: '/_authenticated/motoristas/$id'
+      path: '/motoristas/$id'
+      fullPath: '/motoristas/$id'
+      preLoaderRoute: typeof AuthenticatedMotoristasIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/motoristas/novo': {
+      id: '/_authenticated/motoristas/novo'
+      path: '/motoristas/novo'
+      fullPath: '/motoristas/novo'
+      preLoaderRoute: typeof AuthenticatedMotoristasNovoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedEquipeRoute: typeof AuthenticatedEquipeRoute
+  AuthenticatedMinhaFichaRoute: typeof AuthenticatedMinhaFichaRoute
+  AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
+  AuthenticatedMotoristasIdRoute: typeof AuthenticatedMotoristasIdRoute
+  AuthenticatedMotoristasNovoRoute: typeof AuthenticatedMotoristasNovoRoute
+  AuthenticatedMotoristasIndexRoute: typeof AuthenticatedMotoristasIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedEquipeRoute: AuthenticatedEquipeRoute,
+  AuthenticatedMinhaFichaRoute: AuthenticatedMinhaFichaRoute,
+  AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
+  AuthenticatedMotoristasIdRoute: AuthenticatedMotoristasIdRoute,
+  AuthenticatedMotoristasNovoRoute: AuthenticatedMotoristasNovoRoute,
+  AuthenticatedMotoristasIndexRoute: AuthenticatedMotoristasIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
