@@ -8,9 +8,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { StarRating } from "@/components/StarRating";
 import { fetchCep, isValidCpf, maskCep, maskCpf, maskPhone, onlyDigits } from "@/lib/drivers";
 import { uploadPhoto, validatePhoto, type DriverInput, type DriverWithPhoto } from "@/lib/driver-queries";
+import { vehicleTypes } from '@/lib/vehicle';
 
-type F = Omit<DriverInput, "user_id" | "id" | "created_by" | "created_at" | "updated_at">;
-const empty: F = { nome: "", cpf: "", data_nascimento: null, cep: "", logradouro: "", bairro: "", cidade: "", uf: "", numero: "", tipo_residencia: "casa", complemento: "", cnh: "", cnh_vencimento: null, email: "", whatsapp: "", classificacao: 0, foto_path: null };
+type F = Omit<DriverInput, "user_id" | "id" | "created_by" | "created_at" | "updated_at"> & { tipo_veiculo?: string | null };
+const empty: F = { nome: "", cpf: "", data_nascimento: null, cep: "", logradouro: "", bairro: "", cidade: "", uf: "", numero: "", tipo_residencia: "casa", complemento: "", cnh: "", cnh_vencimento: null, email: "", whatsapp: "", classificacao: 0, foto_path: null, tipo_veiculo: null };
 
 export function DriverForm({ initial, onSubmit, submitLabel, driverId }: { driverId: string; initial?: DriverWithPhoto; onSubmit: (v: F) => Promise<void>; submitLabel: string }) {
   const [f, setF] = useState<F>(() => initial ? { ...empty, ...Object.fromEntries(Object.entries(initial).filter(([k]) => k in empty)) } as F : empty);
@@ -108,6 +109,7 @@ export function DriverForm({ initial, onSubmit, submitLabel, driverId }: { drive
       </> })}
 
       {Section({ title: "Habilitação e classificação", children: <>
+        {Field({ label: 'Tipo de veículo', span: 3, children: <select aria-label="Tipo de veículo" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={f.tipo_veiculo ?? ''} onChange={e => set('tipo_veiculo', e.target.value || null)}><option value="">Selecione</option>{vehicleTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select> })}
         {Field({ label: "Nº da CNH", span: 2, children: <Input inputMode="numeric" value={f.cnh ?? ""} onChange={(e) => set("cnh", onlyDigits(e.target.value).slice(0, 11))} /> })}
         {Field({ label: "Vencimento da CNH", span: 2, children: <Input type="date" value={f.cnh_vencimento ?? ""} onChange={(e) => set("cnh_vencimento", e.target.value)} /> })}
         {Field({ label: "Classificação", span: 2, children: <div className="pt-1"><StarRating value={f.classificacao ?? 0} onChange={(v) => set("classificacao", v)} /></div> })}

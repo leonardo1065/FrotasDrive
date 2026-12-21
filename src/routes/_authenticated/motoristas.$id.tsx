@@ -15,6 +15,7 @@ import { accessQuery } from "@/lib/access";
 import { pageHead } from "@/lib/metadata";
 import { PageError, MissingPage } from "@/components/PageError";
 import { formatDate, maskCep, maskCpf, maskPhone, whatsappLink } from "@/lib/drivers";
+import { vehicleLabel } from '@/lib/vehicle';
 
 export const Route = createFileRoute("/_authenticated/motoristas/$id")({
   head: () => pageHead("Motorista", "Ficha do motorista e habilitação."),
@@ -35,6 +36,7 @@ function Detail() {
   const rows: [string, string][] = [
     ["CPF", maskCpf(d.cpf)], ["Nascimento", formatDate(d.data_nascimento)], ["E-mail", d.email || "—"],
     ["WhatsApp", d.whatsapp ? maskPhone(d.whatsapp) : "—"], ["CNH", d.cnh || "—"], ["Vencimento CNH", formatDate(d.cnh_vencimento)],
+    ['Tipo de veículo', vehicleLabel(d.tipo_veiculo)],
     ["Endereço", [d.logradouro, d.numero].filter(Boolean).join(", ") + (d.complemento ? ` — ${d.complemento}` : "") + (tipo ? ` (${tipo})` : "") || "—"],
     ["Bairro / Cidade", [d.bairro, d.cidade && `${d.cidade}/${d.uf}`].filter(Boolean).join(" · ") || "—"], ["CEP", d.cep ? maskCep(d.cep) : "—"],
   ];

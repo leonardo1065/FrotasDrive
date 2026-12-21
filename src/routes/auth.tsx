@@ -7,6 +7,9 @@ import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/PasswordInput";
+import { accessQuery } from "@/lib/access";
+import { useQueryClient } from "@tanstack/react-query";
 import { Truck } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
@@ -29,6 +32,8 @@ const G = () => (
 
 function AuthPage() {
   const nav = useNavigate();
+  const queryClient = useQueryClient();
+  const [role, setRole] = useState<"motorista" | "admin">("motorista");
   const [mode, setMode] = useState<"in" | "up" | "reset">("in");
   const [notice, setNotice] = useState("");
   const [email, setEmail] = useState("");
@@ -47,14 +52,27 @@ function AuthPage() {
     }
     if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      setBusy(false);
-      if (error) return void toast.error("E-mail ou senha inválidos");
-      nav({ to: "/motoristas" });
+      if (error) { setBusy(false); return void toast.error("E-mail ou senha inválidos. Você pode recuperar sua senha."); }
+      try {
+        queryClient.clear();
+        const access = await queryClient.fetchQuery(accessQuery);
+        if (role === "admin" && !access.isAdmin) {
+          await supabase.auth.signOut(); queryClient.clear();
+          toast.error("Esta conta não tem acesso de administrador.");
+          return;
+        }
+        nav({ to: "/minha-ficha" });
+      } catch { toast.error("Não foi possível verificar seu acesso. Tente novamente."); }
+      finally { setBusy(false); }
     } else {
+      if (role === "admin" && email.trim().toLowerCase() !== "lpteck@gmail.com") {
+        setBusy(false); return void toast.error("Use o e-mail autorizado do administrador.");
+      }
       const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
       setBusy(false);
-      if (error) return void toast.error(error.message);
-      setNotice("Conta criada! Confirme seu e-mail pelo link recebido. O administrador precisa autorizar sua ficha.");
+      if (error) return void toast.error("Não foi possível cadastrar. Se já possui conta, recupere sua senha.");
+      setNotice("Se o e-mail ainda não estiver cadastrado, você receberá um link de confirmação. Se já possui conta, entre ou recupere sua senha.");
+      setPassword("");
       setMode("in");
     }
   }
@@ -63,7 +81,7 @@ function AuthPage() {
     const r = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin });
     if (r.error) return void toast.error("Não foi possível entrar");
     if (r.redirected) return;
-    nav({ to: "/motoristas" });
+    nav({ to: "/minha-ficha" });
   }
 
   return (
@@ -75,13 +93,17 @@ function AuthPage() {
         </div>
         <h1 className="text-2xl font-bold">{mode === "in" ? "Entrar" : mode === "reset" ? "Recuperar senha" : "Criar conta"}</h1>
         <p className="mb-5 text-sm text-muted-foreground">Gestão de cadastro de motoristas</p>
+        {mode !== "reset" && <div className="mb-4 grid grid-cols-2 gap-2" aria-label="Tipo de acesso">
+          {([['motorista', 'Motorista'], ['admin', 'Administrador']] as const).map(([value, label]) =>
+            <Button key={value} type="button" variant={role === value ? 'default' : 'outline'} aria-pressed={role === value} onClick={() => { setRole(value); setNotice(''); }}>{label}</Button>)}
+        </div>}
         {notice && <p role="status" className="mb-4 rounded-md bg-secondary p-3 text-sm">{notice}</p>}
         <form onSubmit={submit} className="space-y-3">
           <div><Label htmlFor="email">E-mail</Label><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-          {mode !== "reset" && <div><Label htmlFor="password">Senha</Label><Input id="password" autoComplete={mode === "in" ? "current-password" : "new-password"} type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></div>}
+          {mode !== "reset" && <div><Label htmlFor="password">Senha</Label><PasswordInput id="password" autoComplete={mode === "in" ? "current-password" : "new-password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></div>}
           <Button className="w-full" disabled={busy}>{busy ? "Aguarde…" : mode === "in" ? "Entrar" : mode === "reset" ? "Enviar link" : "Cadastrar"}</Button>
         </form>
-        {mode === "in" && <button type="button" className="mt-3 text-sm underline text-muted-foreground" onClick={() => {setMode("reset");setNotice("");}}>Esqueci minha senha</button>}
+        {mode !== "reset" && <button type="button" className="mt-3 text-sm underline text-muted-foreground" onClick={() => {setMode("reset");setNotice("");setPassword("");}}>Esqueci minha senha / Alterar senha</button>}
         <div className="my-4 text-center text-xs text-muted-foreground">ou</div>
         <div className="space-y-2">
           <Button type="button" variant="outline" className="google-sign-in w-full" disabled={busy} onClick={() => social("google")}><G />Continuar com Google</Button>
