@@ -34,6 +34,7 @@ export type Database = {
           nome: string
           numero: string | null
           tipo_residencia: string | null
+          tipo_veiculo: string | null
           uf: string | null
           updated_at: string
           user_id: string | null
@@ -59,6 +60,7 @@ export type Database = {
           nome: string
           numero?: string | null
           tipo_residencia?: string | null
+          tipo_veiculo?: string | null
           uf?: string | null
           updated_at?: string
           user_id?: string | null
@@ -83,6 +85,7 @@ export type Database = {
           nome?: string
           numero?: string | null
           tipo_residencia?: string | null
+          tipo_veiculo?: string | null
           uf?: string | null
           updated_at?: string
           user_id?: string | null
@@ -158,12 +161,20 @@ export type Database = {
         Args: { _driver_id: string; _user_id: string }
         Returns: undefined
       }
+      claim_initial_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      register_my_driver: {
+        Args: { _cpf: string; _nome: string; _tipo_veiculo: string }
+        Returns: string
       }
     }
     Enums: {

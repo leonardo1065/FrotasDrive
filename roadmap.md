@@ -1,7 +1,6 @@
-# Importação FrotaCadastro
-- [ ] Importar telas e preservar identidade visual.
-- [ ] Criar cadastros, perfis e permissões no Lovable Cloud.
-- [ ] Adaptar administrador, ficha individual e autorização de contas.
-- [ ] Verificar testes e prévia.
-- [ ] Designar primeiro administrador (aguarda e-mail verificado do proprietário).
-- [ ] Importar dados, usuários e fotos antigos (aguarda exportações, se existirem).
+# Migração exclusiva do banco FrotasDrive
+- [x] Acrescentar tipo_veiculo e validar valores permitidos.
+- [x] Criar register_my_driver seguro e claim_initial_admin para conta confirmada indicada.
+- [x] Verificar funções, privilégios, testes transacionais e preservação das políticas.
+
+Fora deste escopo: aplicação, interface e login serão implementados separadamente no GitHub pelo proprietário. Nenhuma publicação autorizada.

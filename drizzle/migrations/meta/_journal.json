@@ -15,6 +15,13 @@
       "when": 1797764146330,
       "tag": "0001_protect_driver_links_and_optimize_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797846739506,
+      "tag": "0002_frotasdrive_vehicle_self_registration_admin_claim",
+      "breakpoints": true
     }
   ]
 }
