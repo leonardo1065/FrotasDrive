@@ -126,12 +126,23 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
+    const recoveryHash = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
+    const openRecovery = () => {
+      sessionStorage.setItem('frotas-password-recovery', '1');
+      if (window.location.pathname !== '/reset-password') {
+        window.setTimeout(() => router.navigate({ to: '/reset-password', replace: true }), 0);
+      }
+    };
     const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') { openRecovery(); return; }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      if (event === "SIGNED_OUT") queryClient.clear();
+      if (event === "SIGNED_OUT") { queryClient.clear(); sessionStorage.removeItem('frotas-password-recovery'); }
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
+    if (recoveryHash) {
+      supabase.auth.getUser().then(({ data: userData }) => { if (userData.user) openRecovery(); });
+    }
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
 

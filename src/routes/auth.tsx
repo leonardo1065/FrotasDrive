@@ -42,17 +42,18 @@ function AuthPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const normalizedEmail = email.trim().toLowerCase();
     setBusy(true);
     if (mode === "reset") {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+      const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, { redirectTo: `${window.location.origin}/reset-password` });
       setBusy(false);
       if (error) return void toast.error("Não foi possível enviar o link. Tente novamente.");
-      setNotice("Se houver uma conta com este e-mail, você receberá um link para redefinir sua senha.");
+      setNotice("Se houver uma conta com este e-mail, você receberá um link. Confira também a pasta de spam. Para contas Google ou Lovable, entre pelo provedor e defina a senha em Meu perfil.");
       return;
     }
     if (mode === "in") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) { setBusy(false); return void toast.error("E-mail ou senha inválidos. Você pode recuperar sua senha."); }
+      const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
+      if (error) { setBusy(false); return void toast.error("E-mail ou senha inválidos. Se entrou com Google ou Lovable, use esse botão e defina a senha em Meu perfil."); }
       try {
         queryClient.clear();
         const access = await queryClient.fetchQuery(accessQuery);
@@ -68,7 +69,7 @@ function AuthPage() {
       if (role === "admin" && email.trim().toLowerCase() !== "lpteck@gmail.com") {
         setBusy(false); return void toast.error("Use o e-mail autorizado do administrador.");
       }
-      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+      const { error } = await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo: window.location.origin } });
       setBusy(false);
       if (error) return void toast.error("Não foi possível cadastrar. Se já possui conta, recupere sua senha.");
       setNotice("Se o e-mail ainda não estiver cadastrado, você receberá um link de confirmação. Se já possui conta, entre ou recupere sua senha.");
@@ -106,6 +107,7 @@ function AuthPage() {
         {mode !== "reset" && <button type="button" className="mt-3 text-sm underline text-muted-foreground" onClick={() => {setMode("reset");setNotice("");setPassword("");}}>Esqueci minha senha / Alterar senha</button>}
         <div className="my-4 text-center text-xs text-muted-foreground">ou</div>
         <div className="space-y-2">
+          <p className="text-xs text-muted-foreground">Já entrou com Google ou Lovable? Entre pelo mesmo botão e use Meu perfil → Definir ou alterar senha.</p>
           <Button type="button" variant="outline" className="google-sign-in w-full" disabled={busy} onClick={() => social("google")}><G />Continuar com Google</Button>
           <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => social("lovable")}><LovableMark />Continuar com Lovable</Button>
         </div>

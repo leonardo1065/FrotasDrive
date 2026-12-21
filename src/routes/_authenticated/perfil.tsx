@@ -11,7 +11,9 @@ import {PageError,MissingPage} from '@/components/PageError';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
-export const Route=createFileRoute('/_authenticated/perfil')({head:()=>pageHead('Meu perfil','Seu perfil pessoal no FrotaCadastro.'),loader:({context})=>context.queryClient.ensureQueryData(profileQuery),errorComponent:PageError,notFoundComponent:MissingPage,component:Profile});
+import {PasswordSettings} from '@/components/PasswordSettings';
+export const Route=createFileRoute('/_authenticated/perfil')({head:()=>pageHead('Meu perfil','Seu perfil pessoal no FrotaCadastro.'),loader:({context})=>context.queryClient.ensureQueryData(profileQuery),errorComponent:PageError,notFoundComponent:MissingPage,component:ProfilePage});
+function ProfilePage(){return <div className="space-y-5"><Profile/><div className="mx-auto max-w-xl"><PasswordSettings/></div></div>;}
 function Profile(){const {data:p}=useSuspenseQuery(profileQuery);const qc=useQueryClient();const [name,setName]=useState(p.display_name);const [file,setFile]=useState<File|null>(null);const [busy,setBusy]=useState(false);
  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);let uploaded:string|null=null;try{
  if(file){validatePhoto(file);const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';uploaded=`${p.id}/${crypto.randomUUID()}.${ext}`;const {error}=await supabase.storage.from('profile-photos').upload(uploaded,file,{contentType:file.type});if(error)throw error;}
